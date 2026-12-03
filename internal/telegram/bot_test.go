@@ -23,6 +23,8 @@ type fakeTelegram struct {
 	pending [][]update
 	out     []map[string]any // sendMessage and editMessageText, in order
 	nextID  int
+	deleted []int // messages deleted
+	oldest  int   // messages before it are too old to delete
 }
 
 func (f *fakeTelegram) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -65,6 +67,26 @@ func (f *fakeTelegram) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.mu.Unlock()
 		reply(map[string]any{"message_id": f.nextID})
 	case "answerCallbackQuery":
+		reply(true)
+	case "deleteMessages", "deleteMessage":
+		var body struct {
+			IDs []int `json:"message_ids"`
+			ID  int   `json:"message_id"`
+		}
+		b, _ := io.ReadAll(r.Body)
+		json.Unmarshal(b, &body)
+		if method == "deleteMessage" {
+			body.IDs = []int{body.ID}
+		}
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		for _, id := range body.IDs {
+			if id < f.oldest {
+				w.Write([]byte(`{"ok":false,"description":"Bad Request: message can't be deleted"}`))
+				return
+			}
+		}
+		f.deleted = append(f.deleted, body.IDs...)
 		reply(true)
 	default:
 		http.NotFound(w, r)
@@ -433,5 +455,42 @@ func TestParseControl(t *testing.T) {
 		} else if strings.Contains(err.Error(), "AAAAAAAA") {
 			t.Errorf("the error repeats the token: %v", err)
 		}
+	}
+}
+
+// /cls deletes the chat back to the oldest message Telegram lets it.
+func TestClear(t *testing.T) {
+	tg := startBot(t, &fakeEngine{})
+	tg.mu.Lock()
+	tg.oldest = 30
+	tg.mu.Unlock()
+	m := msg(42, "/cls", "es")
+	m.Message.ID = 250
+	tg.push(m)
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		tg.mu.Lock()
+		n := len(tg.deleted)
+		tg.mu.Unlock()
+		if n == 250-30+1 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("deleted %d messages", n)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	time.Sleep(50 * time.Millisecond)
+	tg.mu.Lock()
+	defer tg.mu.Unlock()
+	seen := map[int]bool{}
+	for _, id := range tg.deleted {
+		if id < 30 || id > 250 || seen[id] {
+			t.Fatalf("deleted %d", id)
+		}
+		seen[id] = true
+	}
+	if len(tg.deleted) != 221 || len(tg.out) != 0 {
+		t.Fatalf("deleted %d, said %v", len(tg.deleted), tg.out)
 	}
 }

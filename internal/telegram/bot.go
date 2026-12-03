@@ -120,7 +120,8 @@ const (
 	shown       = 5 // files offered
 	maxWorks    = 6
 	pollTimeout = 50 * time.Second
-	atOnce      = 4 // messages handled at the same time
+	atOnce      = 4    // messages handled at the same time
+	clearBack   = 5000 // messages /cls goes back at most
 )
 
 func ParseControl(s string) (token string, chat int64, err error) {
@@ -322,7 +323,7 @@ func (b *Bot) handle(ctx context.Context, u update) {
 			b.stray(m.Chat.ID)
 			return
 		}
-		b.onMessage(ctx, m.Text, langOf(m.From))
+		b.onMessage(ctx, m.ID, m.Text, langOf(m.From))
 	case u.Callback != nil:
 		c := u.Callback
 		if c.Message == nil || c.Message.Chat.ID != b.Chat {
@@ -351,7 +352,7 @@ func (b *Bot) stray(id int64) {
 
 var linkRe = regexp.MustCompile(`(?i)ed2k://\|file\|[^\s]+?\|/`)
 
-func (b *Bot) onMessage(ctx context.Context, text, lang string) {
+func (b *Bot) onMessage(ctx context.Context, id int, text, lang string) {
 	text = strings.TrimSpace(text)
 	if text == "" {
 		return
@@ -377,6 +378,9 @@ func (b *Bot) onMessage(ctx context.Context, text, lang string) {
 		return
 	case "/status", "/estado":
 		b.send(ctx, b.status(lang), nil)
+		return
+	case "/cls", "/clear", "/borrar":
+		b.clear(ctx, id)
 		return
 	case "/movie", "/series", "/peli", "/pelicula", "/película", "/serie":
 		if rest != "" {
@@ -405,6 +409,34 @@ func (b *Bot) onMessage(ctx context.Context, text, lang string) {
 		{Text: "📁 " + say(lang, "other"), Data: data('o', n)},
 		{Text: "✖ " + say(lang, "cancel"), Data: data('x', n)},
 	}})
+}
+
+// clear deletes the chat, from message last back: what Telegram lets a
+// bot delete, the messages of the last 48 hours. A chat's messages are
+// numbered one after another, so it deletes by number, a hundred at a
+// time; numbers of messages already gone are skipped by Telegram.
+func (b *Bot) clear(ctx context.Context, last int) {
+	b.mu.Lock()
+	b.flows = nil // their buttons are gone
+	b.mu.Unlock()
+	for top := last; top >= 1 && last-top < clearBack; top -= 100 {
+		ids := make([]int, 0, 100)
+		for id := top; id > max(0, top-100); id-- {
+			ids = append(ids, id)
+		}
+		if b.call(ctx, "deleteMessages", map[string]any{"chat_id": b.Chat, "message_ids": ids}, nil, 30*time.Second) == nil {
+			continue
+		}
+		// Some cannot be deleted (too old): one by one, and the older
+		// ones cannot be either.
+		for _, id := range ids {
+			if ctx.Err() != nil {
+				return
+			}
+			b.call(ctx, "deleteMessage", map[string]any{"chat_id": b.Chat, "message_id": id}, nil, 30*time.Second)
+		}
+		return
+	}
 }
 
 // newFlow starts a search and returns its number.
@@ -831,7 +863,7 @@ func langOf(u *user) string {
 
 var texts = map[string]map[string]string{
 	"en": {
-		"help":             "Write what you are looking for and I ask you what it is:\n🎬 a movie or series: I look it up, you choose which, and I offer its best copies (it goes into your library), or put it on the wish list.\n📁 something else (music, books, programs...): I search for it as it is.\nTo skip the question: /movie matrix, /series breaking bad 2x05, /other something.\nSend me ed2k:// links and I add them. /status: the downloads.",
+		"help":             "Write what you are looking for and I ask you what it is:\n🎬 a movie or series: I look it up, you choose which, and I offer its best copies (it goes into your library), or put it on the wish list.\n📁 something else (music, books, programs...): I search for it as it is.\nTo skip the question: /movie matrix, /series breaking bad 2x05, /other something.\nSend me ed2k:// links and I add them. /status: the downloads. /cls: clear the chat.",
 		"what is it":       "what is it?",
 		"movie/series":     "Movie/series",
 		"other":            "Other",
@@ -866,7 +898,7 @@ var texts = map[string]map[string]string{
 		"no downloads":     "No downloads.",
 	},
 	"es": {
-		"help":             "Escríbeme lo que buscas y te pregunto qué es:\n🎬 una película o serie: la busco, eliges cuál y te ofrezco sus mejores copias (va a tu biblioteca), o la apunto en la lista de deseos.\n📁 otra cosa (música, libros, programas...): la busco tal cual.\nPara saltarte la pregunta: /peli matrix, /serie breaking bad 2x05, /otro algo.\nMándame enlaces ed2k:// y los añado. /estado: las descargas.",
+		"help":             "Escríbeme lo que buscas y te pregunto qué es:\n🎬 una película o serie: la busco, eliges cuál y te ofrezco sus mejores copias (va a tu biblioteca), o la apunto en la lista de deseos.\n📁 otra cosa (música, libros, programas...): la busco tal cual.\nPara saltarte la pregunta: /peli matrix, /serie breaking bad 2x05, /otro algo.\nMándame enlaces ed2k:// y los añado. /estado: las descargas. /cls: borra la conversación.",
 		"what is it":       "¿qué es?",
 		"movie/series":     "Peli/serie",
 		"other":            "Otro",

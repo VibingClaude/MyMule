@@ -348,7 +348,8 @@ and it asks what it is:
 
 `/movie matrix` (`/peli`), `/series ...` (`/serie`) and `/other ...`
 (`/otro`) skip the question. Send it `ed2k://` links and it adds them;
-`/status` (or `/estado`) lists the downloads. It answers in Spanish or
+`/status` (or `/estado`) lists the downloads, and `/cls` clears the chat
+(what Telegram lets a bot delete: the last 48 hours). It answers in Spanish or
 English, as your Telegram is set. Movies and series need the web
 interface on (`web_ui`); without it everything is searched as written.
 
