@@ -172,6 +172,20 @@
       </div>
       <h2 id="slots-title" data-t="share.uploading">Uploading now</h2>
       <div id="slots" class="list"></div>
+      <div id="sh-section" hidden>
+        <h2 id="sh-title" data-t="share.list">What you share</h2>
+        <div class="sh-tools">
+          <input id="sh-filter" type="search" autocomplete="off" data-tp="share.filter" placeholder="Filter by name or folder">
+          <select id="sh-sort">
+            <option value="name" data-t="share.byname">By name</option>
+            <option value="uploaded" data-t="share.byuploaded">Most uploaded</option>
+            <option value="size" data-t="share.bysize">Largest</option>
+            <option value="partial" data-t="share.bypartial">Partial first</option>
+          </select>
+        </div>
+        <div id="sh-list" class="list"></div>
+        <p id="sh-more" class="muted" hidden></p>
+      </div>
     </section>
     <section id="tab-stats" class="tab" hidden>
       <div class="stat-tiles" id="stat-tiles"></div>

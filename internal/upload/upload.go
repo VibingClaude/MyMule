@@ -90,7 +90,8 @@ type Manager struct {
 	byConn  map[*peer.Conn]*client
 
 	total      atomic.Int64
-	saved      atomic.Int64 // bytes not sent thanks to compression
+	saved      atomic.Int64        // bytes not sent thanks to compression
+	byFile     map[ed2k.Hash]int64 // bytes sent of each file since start
 	recovery   recoveryBudget
 	speedBytes int64
 	speedTime  time.Time
@@ -382,6 +383,7 @@ func (m *Manager) sendCompressed(c *peer.Conn, cl *client, hash ed2k.Hash, s, e 
 		m.cfg.Uploaded(cl.userHash, cl.ip, n)
 	}
 	m.mu.Lock()
+	m.sentFileLocked(hash, n)
 	cl.sent += n
 	cl.totalSent += n
 	cl.lastReq = time.Now()
@@ -490,6 +492,7 @@ func (m *Manager) onRequestParts(c *peer.Conn, p *proto.Packet, large bool) erro
 				m.cfg.Uploaded(cl.userHash, cl.ip, n)
 			}
 			m.mu.Lock()
+			m.sentFileLocked(hash, n)
 			cl.sent += n
 			cl.totalSent += n
 			cl.lastReq = time.Now()
@@ -721,6 +724,24 @@ func (m *Manager) Run(ctx context.Context) {
 // was not left held (see package safe).
 // TotalSent is how many bytes have been sent to peers since start.
 func (m *Manager) TotalSent() int64 { return m.total.Load() }
+
+func (m *Manager) sentFileLocked(h ed2k.Hash, n int64) {
+	if m.byFile == nil {
+		m.byFile = map[ed2k.Hash]int64{}
+	}
+	m.byFile[h] += n
+}
+
+// SentByFile returns the bytes sent of each file since MyMule started.
+func (m *Manager) SentByFile() map[ed2k.Hash]int64 {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := make(map[ed2k.Hash]int64, len(m.byFile))
+	for h, n := range m.byFile {
+		out[h] = n
+	}
+	return out
+}
 
 func (m *Manager) TryLock() bool { return m.mu.TryLock() }
 func (m *Manager) Unlock()       { m.mu.Unlock() }

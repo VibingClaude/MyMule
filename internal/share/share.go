@@ -64,6 +64,9 @@ func (d *diskFile) PartHashes() []ed2k.Hash { return d.parts }
 func (d *diskFile) Avail() []bool           { return nil }
 func (d *diskFile) Partial() bool           { return false }
 
+// FilePath is where the file is.
+func (d *diskFile) FilePath() string { return d.path }
+
 // ReadAt reads from the file only while it is still the one that was
 // hashed: same size and modification time, and a regular file (not since
 // replaced by a link). Otherwise peers would get data that no longer

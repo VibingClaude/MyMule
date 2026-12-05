@@ -81,6 +81,7 @@ Base URL: `http://127.0.0.1:4711` (or the address you set in `api_listen`).
 | POST | `/api/v1/downloads/clear` | Remove finished downloads from the list |
 | POST | `/api/v1/downloads/collection` | Add every file of an eMule collection: the body is the `.emulecollection` file (or text with ed2k links); `?category=Music` sends them to a category |
 | GET | `/api/v1/search` | Search the eD2K network |
+| GET | `/api/v1/shared` | Every shared file: `{"files": [...]}`, each with `hash`, `name`, `size`, `folder` (absent for a download not finished), `partial`, `parts` and `have` (partial: its parts, and the verified ones it shares), `uploaded` (bytes since MyMule started) and `link` |
 | GET | `/api/v1/settings` | Every setting of `mymule.conf` (with the web interface on) |
 | PUT | `/api/v1/settings` | Change settings in `mymule.conf` (with the web interface on) |
 | GET | `/api/v1/wanted` | The wish list (with the web interface on) |

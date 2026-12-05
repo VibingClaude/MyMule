@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"net"
 	"net/netip"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -594,6 +595,48 @@ func (m *Manager) SharingStatus() (*upload.Status, *share.Status) {
 		ss = &st
 	}
 	return us, ss
+}
+
+// SharedFile is a shared file as listed to the user.
+type SharedFile struct {
+	Hash     ed2k.Hash
+	Name     string
+	Size     int64
+	Folder   string // where it is; "" for a download not finished
+	Partial  bool   // a download not finished: its verified parts are shared
+	Parts    int    // partial: parts of the file
+	Have     int    // partial: parts verified, the ones shared
+	Uploaded int64  // bytes sent of it since MyMule started
+}
+
+// SharedFiles lists every shared file, by name (nil: sharing is off).
+func (m *Manager) SharedFiles() []SharedFile {
+	if m.cfg.Library == nil {
+		return nil
+	}
+	var sent map[ed2k.Hash]int64
+	if m.cfg.Upload != nil {
+		sent = m.cfg.Upload.SentByFile()
+	}
+	files := m.cfg.Library.List()
+	out := make([]SharedFile, 0, len(files))
+	for _, f := range files {
+		s := SharedFile{Hash: f.FileHash(), Name: f.FileName(), Size: f.FileSize(), Partial: f.Partial(), Uploaded: sent[f.FileHash()]}
+		if p, ok := f.(interface{ FilePath() string }); ok {
+			s.Folder = filepath.Dir(p.FilePath())
+		}
+		if s.Partial {
+			av := f.Avail()
+			s.Parts = len(av)
+			for _, a := range av {
+				if a {
+					s.Have++
+				}
+			}
+		}
+		out = append(out, s)
+	}
+	return out
 }
 
 // SetDownloadLimit changes the download speed limit (KB/s, 0 = none) from

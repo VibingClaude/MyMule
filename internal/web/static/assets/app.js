@@ -233,6 +233,13 @@ const STRINGS = {
     "share.alltime": "All time", "share.since": "↓ {d} downloaded · since {t}",
     "share.queue": "{n} waiting in queue", "share.none": "Nobody is downloading from you right now.",
     "share.off": "Sharing is off (sharing = false in mymule.conf).",
+    "share.list": "What you share ({n})", "share.filter": "Filter by name or folder",
+    "share.byname": "By name", "share.byuploaded": "Most uploaded", "share.bysize": "Largest", "share.bypartial": "Partial first",
+    "share.complete": "Complete", "share.partialparts": "Downloading · shares {h} of {p} parts",
+    "share.downloading": "downloading", "share.sent": "↑ {s} uploaded since MyMule started",
+    "share.copylink": "Copy link", "share.copied": "Copied",
+    "share.more": "Showing {a} of {b}: filter to find the rest.", "share.nomatch": "No shared file matches.",
+    "share.empty": "You share nothing yet: finished downloads and the folders in shared_dirs are shared.",
     "server.none": "not connected", "server.high": "HighID", "server.low": "LowID",
     "kad.connecting": "Kad: connecting", "kad.open": "Kad", "kad.contacts": "contacts",
     "kad.fwhint": "Firewalled: other users cannot connect to you directly. Forward the TCP and Kad UDP ports in your router.",
@@ -490,6 +497,13 @@ const STRINGS = {
     "share.alltime": "En total", "share.since": "↓ {d} descargados · desde el {t}",
     "share.queue": "{n} esperando en la cola", "share.none": "Ahora mismo nadie te está descargando.",
     "share.off": "Compartir está desactivado (sharing = false en mymule.conf).",
+    "share.list": "Lo que compartes ({n})", "share.filter": "Filtrar por nombre o carpeta",
+    "share.byname": "Por nombre", "share.byuploaded": "Más subidos", "share.bysize": "Más grandes", "share.bypartial": "A medias primero",
+    "share.complete": "Completo", "share.partialparts": "Descargándose · comparte {h} de {p} partes",
+    "share.downloading": "descargándose", "share.sent": "↑ {s} subidos desde que arrancó MyMule",
+    "share.copylink": "Copiar enlace", "share.copied": "Copiado",
+    "share.more": "Se ven {a} de {b}: filtra para encontrar el resto.", "share.nomatch": "Ningún fichero compartido coincide.",
+    "share.empty": "Todavía no compartes nada: se comparten las descargas terminadas y las carpetas de shared_dirs.",
     "server.none": "sin conexión", "server.high": "HighID", "server.low": "LowID",
     "kad.connecting": "Kad: conectando", "kad.open": "Kad", "kad.contacts": "contactos",
     "kad.fwhint": "Firewalled: los demás no pueden conectar contigo directamente. Abre en el router el puerto TCP y el UDP de Kad.",
@@ -2120,8 +2134,65 @@ $("#cat-form").addEventListener("submit", async e => {
 });
 
 // ---------- Sharing ----------
+// The list of shared files: loaded when the tab is open, every 30 s (it
+// can be thousands of files), and drawn when it or the filter changes.
+let sharedFiles = null, sharedAt = 0;
+const sharedShown = 300;
+
+async function loadShared() {
+  sharedAt = Date.now();
+  try {
+    sharedFiles = (await api("GET", "/api/v1/shared")).files || [];
+    renderSharedList();
+  } catch (e) {
+    sharedAt = 0;
+  }
+}
+
+function renderSharedList() {
+  if (!sharedFiles) return;
+  $("#sh-title").textContent = t("share.list", { n: sharedFiles.length });
+  const q = $("#sh-filter").value.trim().toLowerCase();
+  const words = q ? q.split(/\s+/) : [];
+  let files = sharedFiles.filter(f => {
+    const hay = (f.name + " " + (f.folder || "")).toLowerCase();
+    return words.every(w => hay.includes(w));
+  });
+  const by = $("#sh-sort").value;
+  if (by === "uploaded") files.sort((a, b) => b.uploaded - a.uploaded || a.name.localeCompare(b.name));
+  else if (by === "size") files.sort((a, b) => b.size - a.size);
+  else if (by === "partial") files.sort((a, b) => (b.partial - a.partial) || a.name.localeCompare(b.name));
+  const more = $("#sh-more");
+  more.hidden = files.length <= sharedShown;
+  more.textContent = t("share.more", { a: sharedShown, b: files.length });
+  if (!files.length) {
+    $("#sh-list").replaceChildren(el("div", { class: "card empty", text: t(sharedFiles.length ? "share.nomatch" : "share.empty") }));
+    return;
+  }
+  $("#sh-list").replaceChildren(...files.slice(0, sharedShown).map(f => {
+    const meta = [el("span", { text: size(f.size) }), el("span", { class: "mono", text: f.folder || t("share.downloading") })];
+    if (f.uploaded > 0) meta.push(el("span", { text: t("share.sent", { s: size(f.uploaded) }) }));
+    const copy = el("button", { class: "icon", text: t("share.copylink") });
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(f.link); copy.textContent = t("share.copied"); } catch { prompt("ed2k", f.link); }
+    };
+    return el("div", { class: "card dl" },
+      el("div", { class: "dl-head" },
+        el("span", { class: "dl-name", text: f.name, title: f.name }),
+        el("span", { class: "badge " + (f.partial ? "queued" : "finished"),
+          text: f.partial ? t("share.partialparts", { h: f.have, p: f.parts }) : t("share.complete") }),
+        el("span", { class: "dl-actions" }, copy)),
+      el("div", { class: "dl-meta" }, ...meta));
+  }));
+}
+
+$("#sh-filter").addEventListener("input", renderSharedList);
+$("#sh-sort").addEventListener("change", renderSharedList);
+
 function renderSharing() {
   const sh = status.shared, up = status.upload;
+  $("#sh-section").hidden = !sh;
+  if (sh && Date.now() - sharedAt > 30000) loadShared();
   $("#slots-title").hidden = !sh || !up;
   if (!sh || !up) {
     $("#sh-files").textContent = "—";

@@ -61,7 +61,12 @@ It has six tabs:
 - **Search**: search every known server, with type, size and extension
   filters; sort and filter the results and download one or several
   (into a category, if you choose one).
-- **Sharing**: shared files, upload speed and who is downloading from you.
+- **Sharing**: shared files, upload speed and who is downloading from you;
+  below, **What you share**: every shared file, with its folder, whether
+  it is complete or a download not finished (and how many of its parts it
+  shares), how much of it was uploaded since MyMule started, and its
+  `ed2k://` link to copy. It filters by name or folder and sorts by name,
+  most uploaded, largest or partial first.
 - **Statistics**: download and upload speed over the last 24 hours or 30
   days, what was transferred each day, and totals for today, the last 30
   days and all time.

@@ -121,6 +121,7 @@ func NewREST(m *download.Manager, key, version string) *REST {
 	r.mux.HandleFunc("POST /api/v1/downloads/{hash}/resume", r.pause(false))
 	r.mux.HandleFunc("DELETE /api/v1/downloads/{hash}", r.cancel)
 	r.mux.HandleFunc("GET /api/v1/search", r.search)
+	r.mux.HandleFunc("GET /api/v1/shared", r.listShared)
 	r.mux.HandleFunc("/api/v1/", func(w http.ResponseWriter, req *http.Request) {
 		fail(w, http.StatusNotFound, errors.New("unknown endpoint; see docs/API.md"))
 	})
