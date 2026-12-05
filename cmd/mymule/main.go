@@ -33,7 +33,7 @@ Daemon (recommended):
   search [flags] <keywords>   Search (through the daemon if it is running)
   pause|resume <hash|name>    Pause or resume a download
   priority <hash|name> high|normal|low  Who gets sources first
-  preview <hash|name> on|off  Download the first and last parts first
+  preview <hash|name> on|off  Start and end first, then in order
   cancel <hash|name>          Cancel a download and delete its data
   clear                       Remove finished downloads from the list
   log [-n 50]                 Show the daemon log

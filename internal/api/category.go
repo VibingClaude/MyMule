@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	"mymule/internal/download"
 	"mymule/internal/ed2k"
 	"mymule/internal/library"
 )
@@ -47,6 +48,15 @@ func (r *REST) setItemCategory(h ed2k.Hash, name string) error {
 }
 
 // withCategory adds what the library knows to a listed download.
+// rdownload is a download as the REST API returns it.
+func (r *REST) rdownload(f download.FileStatus) RDownload {
+	d := r.withCategory(ToRDownload(f))
+	if r.key != "" {
+		d.Stream = r.streamURL(f.Hash)
+	}
+	return d
+}
+
 func (r *REST) withCategory(d RDownload) RDownload {
 	if r.items == nil {
 		return d

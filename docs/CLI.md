@@ -18,7 +18,7 @@ mymule search -links ubuntu  # search; -links prints ed2k:// links
 mymule add "ed2k://|file|...|/"
 mymule top                   # live view (q to quit)
 mymule priority <name> high  # high, normal or low: who gets sources first
-mymule preview <name> on     # first and last parts first (watch it sooner)
+mymule preview <name> on     # start and end first, then in order (watch it while it downloads)
 mymule doctor                # what keeps MyMule from working well, and how to fix it
 mymule stop
 ```

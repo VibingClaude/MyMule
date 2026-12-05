@@ -1610,8 +1610,9 @@ type FileStatus struct {
 	Finished    bool
 	Paused      bool
 	Path        string
-	Priority    int  // Low, Normal or High
-	Preview     bool // first and last parts first
+	Priority    int   // Low, Normal or High
+	Preview     bool  // first and last parts, then in order
+	Playable    int64 // bytes verified one after another from the start: can be watched
 }
 
 // ServerStatus describes the current server connection.
@@ -1670,9 +1671,10 @@ func (m *Manager) Status() (ServerStatus, []FileStatus) {
 		out[i].Corrupt = pf.Corrupt()
 		out[i].Preview = pf.Preview()
 		if out[i].Finished {
-			out[i].Done = out[i].Size
+			out[i].Done, out[i].Playable = out[i].Size, out[i].Size
 		} else {
 			out[i].Done, _ = pf.Progress()
+			out[i].Playable = pf.Playable(0)
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })

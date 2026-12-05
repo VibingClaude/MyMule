@@ -334,6 +334,17 @@
   </div>
 </dialog>
 
+<dialog id="watch" class="watch">
+  <form method="dialog">
+    <p id="watch-name" class="mono"></p>
+    <div id="watch-player"></div>
+    <p id="watch-partial" class="muted"></p>
+    <p id="watch-cant" class="msg bad" data-t="watch.cantplay" hidden>Your browser cannot play this format (AVI and some MKV files, for example). Open it in VLC with the address below.</p>
+    <p class="muted" data-t="watch.vlc">To open it in VLC (Media → Open Network Stream) or another player:</p>
+    <div class="watch-url"><input id="watch-url" type="text" readonly><button type="button" id="watch-copy" class="ghost">Copy</button></div>
+    <div class="dialog-buttons"><button value="close" class="primary" data-t="watch.close">Close</button></div>
+  </form>
+</dialog>
 <dialog id="confirm">
   <form method="dialog">
     <p id="confirm-text"></p>

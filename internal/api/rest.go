@@ -117,6 +117,7 @@ func NewREST(m *download.Manager, key, version string) *REST {
 	r.mux.HandleFunc("POST /api/v1/downloads/{hash}/pause", r.pause(true))
 	r.mux.HandleFunc("POST /api/v1/downloads/{hash}/priority", r.setPriority)
 	r.mux.HandleFunc("POST /api/v1/downloads/{hash}/preview", r.setPreview)
+	r.mux.HandleFunc("GET /api/v1/downloads/{hash}/stream", r.stream)
 	r.mux.HandleFunc("POST /api/v1/downloads/{hash}/resume", r.pause(false))
 	r.mux.HandleFunc("DELETE /api/v1/downloads/{hash}", r.cancel)
 	r.mux.HandleFunc("GET /api/v1/search", r.search)
@@ -157,7 +158,7 @@ func (r *REST) Authorized(req *http.Request) bool {
 }
 
 func (r *REST) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-	if !r.Authorized(req) {
+	if !r.Authorized(req) && !r.streamAllowed(req) {
 		fail(w, http.StatusUnauthorized, errors.New("missing or wrong API key (X-Api-Key header or ?apikey=)"))
 		return
 	}
@@ -183,7 +184,9 @@ type RDownload struct {
 	Path        string  `json:"path,omitempty"`
 	Link        string  `json:"link"`
 	Priority    string  `json:"priority"`           // low, normal or high
-	Preview     bool    `json:"preview"`            // first and last parts first
+	Preview     bool    `json:"preview"`            // first and last parts, then in order
+	Playable    int64   `json:"playable"`           // bytes from the start that can be watched
+	Stream      string  `json:"stream,omitempty"`   // address to watch it (see docs/API.md)
 	Category    string  `json:"category,omitempty"` // the category it goes to
 	Media       bool    `json:"media,omitempty"`    // a movie or episode (goes to the library)
 }
@@ -234,7 +237,7 @@ func ToRDownload(f download.FileStatus) RDownload {
 		Hash: f.Hash.String(), Name: f.Name, Size: f.Size, Done: f.Done, Speed: f.Speed, ETA: -1,
 		Sources: f.Sources, Downloading: f.Downloading, Queued: f.Queued, BestRank: f.BestRank,
 		Path: f.Path, Link: ed2k.Link{Name: f.Name, Size: f.Size, Hash: f.Hash}.String(),
-		Priority: priorityNames[f.Priority], Preview: f.Preview,
+		Priority: priorityNames[f.Priority], Preview: f.Preview, Playable: f.Playable,
 	}
 	if f.Size > 0 {
 		d.Progress = float64(f.Done) / float64(f.Size)
@@ -269,7 +272,7 @@ func (r *REST) getStatus(w http.ResponseWriter, req *http.Request) {
 		Downloads: []RDownload{},
 	}
 	for _, f := range files {
-		st.Downloads = append(st.Downloads, r.withCategory(ToRDownload(f)))
+		st.Downloads = append(st.Downloads, r.rdownload(f))
 		st.DownloadSpeed += f.Speed
 	}
 	st.Upload, st.Shared = r.m.SharingStatus()
@@ -293,7 +296,7 @@ func (r *REST) listDownloads(w http.ResponseWriter, req *http.Request) {
 	_, files := r.m.Status()
 	out := []RDownload{}
 	for _, f := range files {
-		out = append(out, r.withCategory(ToRDownload(f)))
+		out = append(out, r.rdownload(f))
 	}
 	reply(w, map[string]any{"downloads": out})
 }
@@ -316,7 +319,7 @@ func (r *REST) find(w http.ResponseWriter, req *http.Request) (download.FileStat
 
 func (r *REST) getDownload(w http.ResponseWriter, req *http.Request) {
 	if f, ok := r.find(w, req); ok {
-		reply(w, r.withCategory(ToRDownload(f)))
+		reply(w, r.rdownload(f))
 	}
 }
 

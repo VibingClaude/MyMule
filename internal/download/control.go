@@ -174,8 +174,9 @@ func (m *Manager) SetPriority(h ed2k.Hash, p int) (string, error) {
 	return f.pf.Name, nil
 }
 
-// SetPreview makes a download take its first and last parts first, so
-// that a video can be played before it is complete (or not).
+// SetPreview makes a download take its first and last parts first, then
+// the rest in order, so that a video can be watched while it downloads
+// (or not).
 func (m *Manager) SetPreview(h ed2k.Hash, on bool) (string, error) {
 	m.mu.Lock()
 	f := m.files[h]

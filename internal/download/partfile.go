@@ -63,8 +63,8 @@ type PartFile struct {
 	aich    aichState              // see aich.go
 
 	// priority: Low, Normal or High (see Manager.SetPriority); preview:
-	// the first and last parts are downloaded first, so a video can be
-	// looked at before it is complete.
+	// the first and last parts are downloaded first, then the rest in
+	// order, so a video can be watched while it downloads.
 	priority int
 	preview  bool
 
@@ -645,6 +645,9 @@ func (pf *PartFile) Reserve(owner string, avail []bool, n int) []Range {
 	sort.Slice(cands, func(i, j int) bool {
 		if ei, ej := ends(cands[i].part), ends(cands[j].part); ei != ej {
 			return ei // preview: the first and last parts before the rest
+		}
+		if pf.preview {
+			return cands[i].part < cands[j].part // then in order, to watch it
 		}
 		if cands[i].done != cands[j].done {
 			return cands[i].done > cands[j].done
@@ -1474,14 +1477,16 @@ func (pf *PartFile) SetPriority(p int) {
 	pf.priority, pf.dirty = min(max(p, Low), High), true
 }
 
-// Preview reports whether the first and last parts go first.
+// Preview reports whether the first and last parts go first, then the
+// rest in order.
 func (pf *PartFile) Preview() bool {
 	pf.mu.Lock()
 	defer pf.mu.Unlock()
 	return pf.preview
 }
 
-// SetPreview makes the first and last parts go first (or not).
+// SetPreview makes the first and last parts go first, then the rest in
+// order (or not).
 func (pf *PartFile) SetPreview(on bool) {
 	pf.mu.Lock()
 	defer pf.mu.Unlock()

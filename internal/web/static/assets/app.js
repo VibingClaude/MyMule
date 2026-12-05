@@ -197,8 +197,13 @@ const STRINGS = {
     "add.collection": "Collection “{c}”",
     "prio.normal": "Priority: normal", "prio.high": "Priority: high", "prio.low": "Priority: low",
     "prio.hint": "Downloads with a higher priority get sources first. Click to change.",
-    "dl.preview": "Preview", "dl.previewon": "Preview: on",
-    "dl.previewhint": "Download the first and last parts first, so a video can be played before it is complete.",
+    "dl.preview": "In order", "dl.previewon": "In order: on",
+    "dl.previewhint": "Download the start and the end of the file first, then the rest in order, so ▶ Play can play it while it downloads.",
+    "dl.watch": "▶ Play", "dl.watchhint": "Play what is already downloaded, here in the browser or in VLC.",
+    "watch.partial": "Only the part downloaded and checked plays: {a} of {b} from the start. If it stops, wait for more to download (“In order” gets it in order).",
+    "watch.cantplay": "Your browser cannot play this format (AVI and some MKV files, for example). Open it in VLC with the address below.",
+    "watch.vlc": "To open it in VLC (Media → Open Network Stream) or another player:",
+    "watch.copy": "Copy", "watch.copied": "Copied", "watch.close": "Close",
     "state.downloading": "downloading", "state.queued": "queued", "state.stalled": "waiting for sources",
     "state.paused": "paused", "state.finished": "finished",
     "meta.sources": "{n} sources", "meta.from": "from {n}", "meta.queue": "queued at {n}", "meta.rank": "best place #{n}",
@@ -448,8 +453,13 @@ const STRINGS = {
     "add.collection": "Colección “{c}”",
     "prio.normal": "Prioridad: normal", "prio.high": "Prioridad: alta", "prio.low": "Prioridad: baja",
     "prio.hint": "Las descargas con más prioridad cogen fuentes antes. Pulsa para cambiarla.",
-    "dl.preview": "Vista previa", "dl.previewon": "Vista previa: sí",
-    "dl.previewhint": "Descargar primero la primera y la última parte, para poder ver un vídeo antes de que termine.",
+    "dl.preview": "Bajar en orden", "dl.previewon": "Bajar en orden: sí",
+    "dl.previewhint": "Descarga primero el principio y el final del archivo y luego el resto en orden, para poder verlo con ▶ Reproducir mientras se descarga.",
+    "dl.watch": "▶ Reproducir", "dl.watchhint": "Reproducir lo que ya está descargado, aquí en el navegador o en VLC.",
+    "watch.partial": "Solo se reproduce lo descargado y comprobado: {a} de {b} desde el principio. Si se para, espera a que baje más («Bajar en orden» lo baja en orden).",
+    "watch.cantplay": "Tu navegador no puede reproducir este formato (por ejemplo AVI y algunos MKV). Ábrelo en VLC con la dirección de abajo.",
+    "watch.vlc": "Para abrirlo en VLC (Medio → Abrir ubicación de red) u otro reproductor:",
+    "watch.copy": "Copiar", "watch.copied": "Copiado", "watch.close": "Cerrar",
     "state.downloading": "descargando", "state.queued": "en cola", "state.stalled": "esperando fuentes",
     "state.paused": "en pausa", "state.finished": "terminada",
     "meta.sources": "{n} fuentes", "meta.from": "de {n}", "meta.queue": "en cola en {n}", "meta.rank": "mejor puesto #{n}",
@@ -872,7 +882,7 @@ function renderDownloads() {
   const cats = categories.map(c => c.name).join("\n");
   const nodes = dls.map(d => {
     const mine = myRatings[d.hash.toUpperCase()];
-    const shape = JSON.stringify([d.name, d.state, d.priority, d.preview, d.category, d.media, mine && mine.rating, cats]);
+    const shape = JSON.stringify([d.name, d.state, d.priority, d.preview, d.category, d.media, mine && mine.rating, cats, canWatch(d)]);
     let row = dlRows.get(d.hash);
     if (!row || row.shape !== shape) {
       row = { node: downloadRow(d), shape, numbers: "" };
@@ -911,8 +921,44 @@ function downloadMeta(d) {
   return meta;
 }
 
+// Files that can be played (in the browser or, with the address, VLC).
+const playable = /\.(mp4|m4v|mov|webm|mkv|avi|mpe?g|ts|mp3|m4a|ogg|opus|flac|wav)$/i;
+const audioFile = /\.(mp3|m4a|ogg|opus|flac|wav)$/i;
+
+function canWatch(d) {
+  return !!d.stream && d.playable > 0 && playable.test(d.name);
+}
+
+// watch plays a download, what is downloaded and checked of it, in a
+// dialog; and gives its address for VLC.
+function watch(d) {
+  const dlg = $("#watch");
+  const box = $("#watch-player");
+  const player = el(audioFile.test(d.name) ? "audio" : "video", { controls: "", preload: "metadata", autoplay: "" });
+  const url = new URL(d.stream, location.href).href;
+  $("#watch-name").textContent = d.name;
+  const partial = $("#watch-partial");
+  partial.hidden = d.state === "finished";
+  partial.textContent = t("watch.partial", { a: size(d.playable), b: size(d.size) });
+  const cant = $("#watch-cant");
+  cant.hidden = true;
+  player.addEventListener("error", () => { if (player.error && player.error.code >= 3) cant.hidden = false; });
+  player.src = d.stream;
+  box.replaceChildren(player);
+  $("#watch-url").value = url;
+  const copy = $("#watch-copy");
+  copy.textContent = t("watch.copy");
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(url); } catch { $("#watch-url").select(); document.execCommand("copy"); }
+    copy.textContent = t("watch.copied");
+  };
+  dlg.onclose = () => { player.pause(); player.removeAttribute("src"); player.load(); box.replaceChildren(); };
+  dlg.showModal();
+}
+
 function downloadRow(d) {
   const actions = [];
+  if (canWatch(d)) actions.push(el("button", { class: "icon", text: t("dl.watch"), title: t("dl.watchhint"), onclick: () => watch(d) }));
   if (d.state !== "finished") {
     // The list is drawn again every few seconds: buttons, not menus.
     const next = { normal: "high", high: "low", low: "normal" }[d.priority || "normal"];

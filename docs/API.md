@@ -74,7 +74,8 @@ Base URL: `http://127.0.0.1:4711` (or the address you set in `api_listen`).
 | POST | `/api/v1/downloads/{hash}/pause` | Pause |
 | POST | `/api/v1/downloads/{hash}/resume` | Resume |
 | POST | `/api/v1/downloads/{hash}/priority` | `{"priority": "high"}`: `low`, `normal` or `high`; higher priorities get sources first |
-| POST | `/api/v1/downloads/{hash}/preview` | `{"preview": true}`: download the first and last parts first |
+| POST | `/api/v1/downloads/{hash}/preview` | `{"preview": true}`: download the first and last parts first, then the rest in order |
+| GET | `/api/v1/downloads/{hash}/stream` | The file, to play it: finished, or what is downloaded and checked (see below) |
 | POST | `/api/v1/downloads/{hash}/category` | `{"category": "Music"}`: move it to that category's folder when it finishes; `""` for none |
 | DELETE | `/api/v1/downloads/{hash}` | Cancel (deletes partial data); for a finished download, only removes it from the list |
 | POST | `/api/v1/downloads/clear` | Remove finished downloads from the list |
@@ -115,6 +116,8 @@ Base URL: `http://127.0.0.1:4711` (or the address you set in `api_listen`).
   "link": "ed2k://|file|example-distro-1.0-amd64.iso|734003200|0123456789ABCDEF0123456789ABCDEF|/",
   "priority": "normal",
   "preview": false,
+  "playable": 9728000,
+  "stream": "/api/v1/downloads/0123456789ABCDEF0123456789ABCDEF/stream?t=3f1c...",
   "category": "Music"
 }
 ```
@@ -125,11 +128,27 @@ Base URL: `http://127.0.0.1:4711` (or the address you set in `api_listen`).
 - `path` is set when the download is finished: where the file is.
 - `priority`: `low`, `normal` or `high`. When there are more sources than
   connections, those of higher-priority downloads are asked first.
-- `preview`: the first and last parts are downloaded first, so a video
-  can be played before it is complete.
+- `preview`: the first and last parts are downloaded first, then the rest
+  in order, so a video can be watched while it downloads.
+- `playable`: bytes from the start that are downloaded and checked, one
+  after another: what can be played now (all of it when finished).
+- `stream`: the address to play it (below), with its token.
 - `category`: the category it goes to when it finishes (see below);
   `media` is `true` instead for a movie or episode, which goes to its own
   folder.
+
+### Play a download
+
+`GET /api/v1/downloads/{hash}/stream` serves the file with ranges, as
+video players ask for it: a finished download's file, or of one not
+finished, only the data downloaded and checked against its part hashes.
+A range that starts where nothing is downloaded yet gets `416`; one that
+reaches past it is cut where the downloaded data ends, and the player
+asks for the rest later.
+
+Besides the API key, the address takes `?t=`, the token in `stream`: it
+opens that one download only, so the address can be given to VLC or
+another player. It changes when the API key does.
 
 ### Add downloads
 
