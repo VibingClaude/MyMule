@@ -148,7 +148,9 @@ asks for the rest later.
 
 Besides the API key, the address takes `?t=`, the token in `stream`: it
 opens that one download only, so the address can be given to VLC or
-another player. It changes when the API key does.
+another player. It changes when the API key does. With `&download=1` it
+is sent as an attachment, so a browser saves it (a finished download, as
+the web interface's ⬇ Save button does).
 
 ### Add downloads
 

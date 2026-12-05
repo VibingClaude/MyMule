@@ -199,6 +199,7 @@ const STRINGS = {
     "prio.hint": "Downloads with a higher priority get sources first. Click to change.",
     "dl.preview": "In order", "dl.previewon": "In order: on",
     "dl.previewhint": "Download the start and the end of the file first, then the rest in order, so ▶ Play can play it while it downloads.",
+    "dl.save": "⬇ Save", "dl.savehint": "Download the file from MyMule to this device.",
     "dl.watch": "▶ Play", "dl.watchhint": "Play what is already downloaded, here in the browser or in VLC.",
     "watch.partial": "Only the part downloaded and checked plays: {a} of {b} from the start. If it stops, wait for more to download (“In order” gets it in order).",
     "watch.cantplay": "Your browser cannot play this format (AVI and some MKV files, for example). Open it in VLC with the address below.",
@@ -455,6 +456,7 @@ const STRINGS = {
     "prio.hint": "Las descargas con más prioridad cogen fuentes antes. Pulsa para cambiarla.",
     "dl.preview": "Bajar en orden", "dl.previewon": "Bajar en orden: sí",
     "dl.previewhint": "Descarga primero el principio y el final del archivo y luego el resto en orden, para poder verlo con ▶ Reproducir mientras se descarga.",
+    "dl.save": "⬇ Guardar", "dl.savehint": "Bajar el archivo de MyMule a este dispositivo.",
     "dl.watch": "▶ Reproducir", "dl.watchhint": "Reproducir lo que ya está descargado, aquí en el navegador o en VLC.",
     "watch.partial": "Solo se reproduce lo descargado y comprobado: {a} de {b} desde el principio. Si se para, espera a que baje más («Bajar en orden» lo baja en orden).",
     "watch.cantplay": "Tu navegador no puede reproducir este formato (por ejemplo AVI y algunos MKV). Ábrelo en VLC con la dirección de abajo.",
@@ -977,6 +979,11 @@ function downloadRow(d) {
   if (d.state === "paused") actions.push(el("button", { class: "icon", text: t("dl.resume"), onclick: () => act("POST", d, "resume") }));
   else if (d.state !== "finished") actions.push(el("button", { class: "icon", text: t("dl.pause"), onclick: () => act("POST", d, "pause") }));
   const finished = d.state === "finished";
+  if (finished && d.stream) {
+    // The browser asks where to save it; the page stays.
+    actions.push(el("button", { class: "icon", text: t("dl.save"), title: t("dl.savehint"),
+      onclick: () => { location.href = d.stream + "&download=1"; } }));
+  }
   if (finished) {
     const mine = myRatings[d.hash.toUpperCase()];
     actions.push(el("button", { class: "icon" + (mine ? " on" : ""),

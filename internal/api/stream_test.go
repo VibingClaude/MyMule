@@ -82,6 +82,9 @@ func TestStream(t *testing.T) {
 	if code, _, b = get(d.Stream, ""); code != 200 || len(b) != int(ed2k.PartSize) {
 		t.Fatalf("whole: %d %d", code, len(b))
 	}
+	if _, h, _ = get(d.Stream+"&download=1", "bytes=0-9"); h.Get("Content-Disposition") != `attachment; filename=Example.Film.mkv` {
+		t.Fatalf("save: %q", h.Get("Content-Disposition"))
+	}
 	// Without the token, or another download's, or elsewhere: no.
 	if code, _, _ = get("/api/v1/downloads/"+link.Hash.String()+"/stream", ""); code != 401 {
 		t.Fatalf("no token: %d", code)

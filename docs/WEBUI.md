@@ -37,7 +37,8 @@ It has six tabs:
   resume, cancel, priority, **In order** (the start and the end of the
   file first, then the rest in order, to watch it while it downloads),
   **▶ Play** (plays what is downloaded and checked, in the browser or in
-  VLC with the address it gives), category, clear finished, and add
+  VLC with the address it gives), **⬇ Save** (a finished file, from
+  MyMule to the device you are browsing on), category, clear finished, and add
   `ed2k://` links or a collection.
 - **Movies & series**: search a movie or series by title, in your
   browser's language, and pick it from a list with posters (title, year,

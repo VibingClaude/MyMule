@@ -22,7 +22,8 @@ import (
 // serves its file, or the data already downloaded and verified, with
 // ranges, as a video player asks for it. Besides the API key and the web
 // interface's session, the address can carry ?t=, a token for that one
-// download (see streamToken), so a player such as VLC can open it.
+// download (see streamToken), so a player such as VLC can open it. With
+// ?download=1 the browser saves the file instead of playing it.
 
 // mediaTypes are the types of files played; anything else is served as
 // bytes (never as a page: it is a file from the network).
@@ -83,10 +84,19 @@ func (r *REST) stream(w http.ResponseWriter, req *http.Request) {
 		fail(w, errCode(err), err)
 		return
 	}
+	// ?download=1: to save it (the browser asks where), not to play it.
+	disposition := "inline"
+	if req.URL.Query().Get("download") != "" {
+		disposition = "attachment"
+	}
 	header := func() {
 		hd := w.Header()
 		hd.Set("Content-Type", mediaType(p.Name))
-		hd.Set("Content-Disposition", mime.FormatMediaType("inline", map[string]string{"filename": p.Name}))
+		cd := mime.FormatMediaType(disposition, map[string]string{"filename": p.Name})
+		if cd == "" {
+			cd = disposition
+		}
+		hd.Set("Content-Disposition", cd)
 		hd.Set("X-Content-Type-Options", "nosniff")
 		hd.Set("Content-Security-Policy", "sandbox")
 		hd.Set("Cache-Control", "no-store")
