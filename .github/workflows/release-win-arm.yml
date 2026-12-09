@@ -1,0 +1,121 @@
+name: Release Windows & ARM
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.3.16-dev.1). Leave empty to auto-generate."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build Windows & ARM Binaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+
+      - name: Determine release tag and version
+        id: meta
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          elif [ -n "${{ github.event.inputs.tag }}" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            SHORT_SHA=$(git rev-parse --short HEAD)
+            TAG="v1.3.16-dev-${SHORT_SHA}"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit tests
+        run: |
+          go vet ./...
+          go test ./internal/web/... ./internal/api/...
+          go test -run "TestIsHTTPURL|TestHTTPDownload" ./internal/download/...
+
+      - name: Build Windows and ARM binaries
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p dist
+
+          build_target() {
+            local goos="$1"
+            local goarch="$2"
+            local goarm="$3"
+            local label="$4"
+            local ext=""
+            if [ "$goos" = "windows" ]; then ext=".exe"; fi
+
+            local stage="dist/stage-${label}"
+            mkdir -p "$stage"
+            echo "Building ${label} (${goos}/${goarch}${goarm:+/v$goarm})..."
+            GOOS="$goos" GOARCH="$goarch" GOARM="$goarm" \
+              go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" \
+              -o "${stage}/mymule${ext}" ./cmd/mymule
+
+            cp README.md LICENSE "${stage}/"
+
+            if [ "$goos" = "windows" ]; then
+              (cd "$stage" && zip -q "../mymule-${label}.zip" "mymule${ext}" README.md LICENSE)
+            else
+              tar -C "$stage" -czf "dist/mymule-${label}.tar.gz" "mymule${ext}" README.md LICENSE
+            fi
+            rm -rf "$stage"
+          }
+
+          build_target windows amd64 "" windows-amd64
+          build_target windows arm64 "" windows-arm64
+          build_target linux   arm64 "" linux-arm64
+          build_target linux   arm   7  linux-armv7
+
+          (cd dist && sha256sum mymule-* > SHA256SUMS)
+          ls -lh dist/
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          NOTES=$(cat << 'EOF'
+          ## MyMule 发布包（Windows & ARM）
+
+          ### 主要更新
+          - 新增 **HTTP / HTTPS 直链下载**（支持 `Content-Disposition` 文件名识别、Range 断点续传、失败重试、限速与重启恢复）
+          - 全新美化 **Web UI**，默认**简体中文**（支持 中文 / EN / ES 切换）并深度优化**移动端底部导航与触屏适配**
+          - `README.md` 全面中文化更新
+
+          ### 包含文件
+          - `mymule-windows-amd64.zip` — Windows 64 位（x86_64）
+          - `mymule-windows-arm64.zip` — Windows ARM64
+          - `mymule-linux-arm64.tar.gz` — Linux ARM64（树莓派 4/5、ARM 服务器、NAS 等）
+          - `mymule-linux-armv7.tar.gz` — Linux ARMv7（32 位 ARM 设备）
+          - `SHA256SUMS` — SHA-256 校验文件
+          EOF
+          )
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --title "MyMule ${TAG}" \
+              --notes "$NOTES" \
+              --target "${{ github.sha }}"
+          fi
