@@ -258,9 +258,10 @@ type Manager struct {
 	listened     chan struct{}
 	listenedOnce sync.Once
 
-	mu      sync.Mutex
-	closing bool // shutdown has started
-	files   map[ed2k.Hash]*File
+	mu        sync.Mutex
+	closing   bool // shutdown has started
+	files     map[ed2k.Hash]*File
+	httpFiles map[ed2k.Hash]*httpDownload
 	srv     *server.Conn
 	// reconnect asks the server loop to connect again right away (another
 	// server was chosen), without the usual pause.
@@ -317,7 +318,7 @@ func NewManager(cfg Config) *Manager {
 	if cfg.MaxConns <= 0 {
 		cfg.MaxConns = 40
 	}
-	m := &Manager{cfg: cfg, listened: make(chan struct{}), files: map[ed2k.Hash]*File{}, conns: map[*peer.Conn]*File{}, idents: map[*peer.Conn]*credits.Ident{}, udpAsked: map[string]time.Time{}, lastVerified: map[ed2k.Hash]int{}, kadCalled: map[netip.Addr]time.Time{}}
+	m := &Manager{cfg: cfg, listened: make(chan struct{}), files: map[ed2k.Hash]*File{}, httpFiles: map[ed2k.Hash]*httpDownload{}, conns: map[*peer.Conn]*File{}, idents: map[*peer.Conn]*credits.Ident{}, udpAsked: map[string]time.Time{}, lastVerified: map[ed2k.Hash]int{}, kadCalled: map[netip.Addr]time.Time{}}
 	m.dlLimit = netutil.NewLimiter(cfg.DownloadLimitKBps * 1024)
 	m.callbacks.allowPrivate = cfg.allowPrivateSources
 	return m
@@ -349,6 +350,8 @@ func (m *Manager) Run(ctx context.Context) error {
 	m.mu.Lock()
 	m.ctx = ctx
 	m.mu.Unlock()
+	m.loadHTTPFromDir()
+	m.startPendingHTTP()
 	stopLimit := context.AfterFunc(ctx, m.dlLimit.Stop)
 	defer stopLimit()
 
@@ -427,6 +430,11 @@ func (m *Manager) allFinished() bool {
 			return false
 		}
 	}
+	for _, hd := range m.httpFiles {
+		if !hd.finished {
+			return false
+		}
+	}
 	return true
 }
 
@@ -435,6 +443,11 @@ func (m *Manager) shutdown() {
 	m.closing = true // connections accepted from now on are closed at once
 	for c := range m.conns {
 		c.Close()
+	}
+	for _, hd := range m.httpFiles {
+		if hd.cancel != nil {
+			hd.cancel()
+		}
 	}
 	if m.srv != nil {
 		m.srv.Close()
@@ -447,6 +460,13 @@ func (m *Manager) shutdown() {
 		if !f.finished {
 			if err := f.pf.Close(); err != nil {
 				m.cfg.Log("saving %s: %v", f.pf.Name, err)
+			}
+		}
+	}
+	for _, hd := range m.httpFiles {
+		if !hd.finished {
+			if err := hd.saveMeta(); err != nil {
+				m.cfg.Log("saving http %s: %v", hd.name, err)
 			}
 		}
 	}
@@ -466,6 +486,13 @@ func (m *Manager) saveAll() {
 			m.cfg.Log("saving %s: %v", f.pf.Name, err)
 		}
 	}
+	m.mu.Lock()
+	for _, hd := range m.httpFiles {
+		if !hd.finished {
+			_ = hd.saveMeta()
+		}
+	}
+	m.mu.Unlock()
 }
 
 // ---- server connection ----
@@ -1610,9 +1637,12 @@ type FileStatus struct {
 	Finished    bool
 	Paused      bool
 	Path        string
-	Priority    int   // Low, Normal or High
-	Preview     bool  // first and last parts, then in order
-	Playable    int64 // bytes verified one after another from the start: can be watched
+	Priority    int    // Low, Normal or High
+	Preview     bool   // first and last parts, then in order
+	Playable    int64  // bytes verified one after another from the start: can be watched
+	Protocol    string // "ed2k" or "http"
+	URL         string // direct URL for HTTP/HTTPS downloads
+	Error       string // last error message (for HTTP/HTTPS downloads)
 }
 
 // ServerStatus describes the current server connection.
@@ -1661,8 +1691,44 @@ func (m *Manager) Status() (ServerStatus, []FileStatus) {
 				fs.Downloading++
 			}
 		}
+		fs.Protocol = "ed2k"
 		out = append(out, fs)
 		pfs = append(pfs, f.pf)
+	}
+	var httpOut []FileStatus
+	for _, hd := range m.httpFiles {
+		if dt := now.Sub(hd.speedTime).Seconds(); dt >= 1 {
+			b := hd.bytes.Load()
+			inst := float64(b-hd.speedBytes) / dt
+			hd.speed = 0.6*inst + 0.4*hd.speed
+			hd.speedBytes, hd.speedTime = b, now
+		}
+		fs := FileStatus{
+			Hash:     hd.hash,
+			Name:     hd.name,
+			Size:     max(0, hd.size),
+			Done:     hd.done,
+			Speed:    hd.speed,
+			Finished: hd.finished,
+			Paused:   hd.paused,
+			Path:     hd.path,
+			Priority: hd.priority,
+			Protocol: "http",
+			URL:      hd.url,
+			Error:    hd.errMsg,
+		}
+		if hd.active {
+			fs.Sources = 1
+			fs.Downloading = 1
+		} else if !hd.finished {
+			fs.Sources = 1
+		}
+		if hd.finished {
+			fs.Done = fs.Size
+			fs.Playable = fs.Size
+			fs.Speed = 0
+		}
+		httpOut = append(httpOut, fs)
 	}
 	m.mu.Unlock()
 	// Each download's own state is read without m.mu: a download busy
@@ -1677,6 +1743,7 @@ func (m *Manager) Status() (ServerStatus, []FileStatus) {
 			out[i].Playable = pf.Playable(0)
 		}
 	}
+	out = append(out, httpOut...)
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return ss, out
 }

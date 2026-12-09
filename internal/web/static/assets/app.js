@@ -5,6 +5,272 @@
 
 // ---------- Translations ----------
 const STRINGS = {
+  zh: {
+    "login.label": "API 密钥",
+    "login.hint": "位于程序同目录 mymule.conf 文件中的 api_key 配置项。",
+    "login.submit": "登录",
+    "login.wrong": "密钥错误。",
+    "logout": "退出",
+    "tab.downloads": "下载", "tab.search": "搜索", "tab.sharing": "共享", "tab.media": "影视",
+    "media.placeholder": "输入电影或剧集名称",
+    "media.searching": "正在查询…",
+    "media.none": "未找到结果，请尝试原名或减少关键词。",
+    "media.back": "← 返回结果",
+    "media.movie": "电影", "media.series": "剧集",
+    "media.season": "季", "media.episode": "集", "media.all": "全部",
+    "media.pickseason": "选择季数（可选集数，留空表示整季）。",
+    "media.finding": "正在 eD2K 搜索：{q}，大约需要 10 秒。",
+    "media.nofiles": "当前在 eD2K 上未找到相关文件。",
+    "media.summary": "共 {n} 个文件",
+    "media.ep": "第 {n} 集",
+    "media.epnone": "该集暂无优质文件",
+    "media.seasonsummary": "已匹配 {have}/{n} 集的最佳文件",
+    "media.allfiles": "全部文件",
+    "media.byepisode": "按集优选",
+    "media.dlall": "下载 {n} 集",
+    "media.dlalldone": "已添加 {n} 集到下载列表",
+    "media.showhidden": "显示 {n} 个隐藏项",
+    "media.hidehidden": "隐藏 {n} 个项",
+    "media.best": "推荐",
+    "media.guess": "{l}（按标题推测）",
+    "media.subs": "字幕",
+    "media.why.no sources": "无来源",
+    "media.why.sources outside eD2K (Kad/torrent/usenet)": "仅在 Kad/种子 发现，可能无法下载",
+    "media.why.cam or screener copy": "枪版或样片",
+    "media.why.bigger than the maximum size": "超过最大体积限制",
+    "media.why.out before its release: fake": "尚未发行，疑似假文件",
+    "set.search": "影视选片偏好",
+    "set.searchhint": "控制电影与剧集搜索结果的排序及推荐规则。",
+    "set.langs": "优先音轨语言（按优先级排序）",
+    "set.langshint": "语言代码用逗号分隔，例如 zh, en, ja, es… 留空则使用浏览器语言。",
+    "set.subs": "接受原声带字幕版本",
+    "set.res": "首选分辨率",
+    "set.maxsize": "最大文件大小（GB，0 = 不限）",
+    "set.nocam": "隐藏枪版与样片",
+    "media.wholeseason": "整季",
+    "media.seasonn": "第 {n} 季",
+    "media.episodes": "共 {n} 集",
+    "want.list": "心愿单",
+    "media.rights": "仅限下载和共享您拥有合法权利的内容（自有版权、获授权作品、公有领域或知识共享协议作品）。您对下载内容自行负责。",
+    "want.rights": "仅添加您有权下载和共享的影视标题。",
+    "want.hint": "MyMule 会自动持续搜索心愿单中的影片与剧集，并在找到符合偏好的文件时自动下载。",
+    "want.empty": "暂无心愿单项目。打开任意影片或剧集并点击“加入心愿单”。",
+    "want.add": "♡ 加入心愿单",
+    "want.added": "♥ 已在心愿单中",
+    "want.addedmsg": "已加入心愿单：MyMule 将自动搜索并在找到优质文件后开始下载。",
+    "want.notout.digital": "数字版将于 {d} 上线。加入心愿单后，MyMule 将在上线当日开始搜索。",
+    "want.notout.disc": "碟片将于 {d} 发行。加入心愿单后，MyMule 将在发行当日开始搜索。",
+    "want.notout.estimated": "预计将于 {d} 左右发行家用版。加入心愿单后 MyMule 会届时自动搜索。",
+    "want.notout.aired": "将于 {d} 播出。加入心愿单后 MyMule 会届时自动搜索。",
+    "want.notout.undated": "尚未定档。加入心愿单后，MyMule 将在播出后自动搜索。",
+    "want.waits.digital": "等待中：数字版 {d} 上线",
+    "want.waits.disc": "等待中：碟片 {d} 发行",
+    "want.waits.estimated": "等待中：预计 {d} 上线",
+    "want.waits.aired": "等待中：{d} 播出",
+    "want.waits.undated": "等待中：尚未公布播出日期",
+    "want.pending": "数分钟内将自动开始搜索",
+    "want.searched": "已搜索 {n} 次（上次 {d}）：暂未找到合适文件",
+    "want.downloading": "已找到，正在下载：{f}",
+    "want.done": "已下载：{f}",
+    "want.addedseason": "已加入心愿单：MyMule 将自动获取第 {n} 季每一集的最佳文件。",
+    "season.status": "已下载 {done}/{total} · 下载中 {dl} · 已播出待搜索 {missing}",
+    "season.done": "全部 {total} 集已下载完成",
+    "want.searchnow": "立即搜索", "want.remove": "移除",
+    "want.waits.manual": "等待中：将从 {d} 开始搜索（自定义日期）",
+    "want.date": "日期…", "want.datehint": "选择开始自动搜索的日期",
+    "want.save": "保存", "want.cancel": "取消", "want.dateauto": "按发行日期",
+    "want.searching": "即将开始搜索。",
+    "follow.btn": "★ 从第 {s} 季起追剧",
+    "follow.on": "★ 正在追剧",
+    "follow.added": "已开启追剧：MyMule 将获取第 {s} 季及后续所有已播和将播剧集。",
+    "follow.title": "{t} · 从第 {s} 季起追剧",
+    "follow.status": "已下载 {done} · 下载中 {dl} · 待搜索 {missing} · {next}",
+    "follow.next": "下一集：S{s}E{e}（{d}）",
+    "follow.nonext": "暂无新集预告",
+    "follow.listing": "正在获取剧集列表…",
+    "notes.fake": "⚠ 疑似假文件（{f}/{n} 位用户标记）",
+    "notes.rating": "★ {r}（{n} 条评分）", "notes.rating1": "★ {r}（1 条评分）",
+    "notes.comments": "用户评价：",
+    "srv.title": "eD2K 服务器", "srv.close": "关闭",
+    "srv.hint": "当前连接的服务器。全局搜索和来源查询会自动使用所有已知服务器。",
+    "srv.auto": "服务器选择：自动（选择最佳可用服务器）",
+    "srv.prefis": "固定使用：{s}",
+    "srv.backauto": "恢复自动选择", "srv.update": "更新列表",
+    "srv.name": "服务器", "srv.users": "用户数", "srv.files": "文件数",
+    "srv.connected": "已连接", "srv.connect": "连接",
+    "srv.prefer": "固定使用", "srv.unprefer": "取消固定",
+    "srv.preferhint": "每次启动 MyMule 时优先连接该服务器",
+    "srv.fails": "失败 {n} 次",
+    "srv.connecting": "正在连接 {s}…",
+    "srv.prefsaved": "已保存：MyMule 将优先使用该服务器（无响应时切换其他）。",
+    "srv.autosaved": "已保存：将由 MyMule 自动选择服务器。",
+    "srv.updating": "正在更新服务器列表…",
+    "srv.updated": "共 {n} 个服务器（新增 {new} 个）。",
+    "tab.stats": "统计",
+    "stats.speed": "传输速率", "stats.day": "24 小时", "stats.month": "30 天",
+    "stats.daily": "每日传输量（最近 30 天）",
+    "stats.down": "下载", "stats.up": "上传",
+    "stats.today": "今日", "stats.last30": "最近 30 天", "stats.alltime": "自 {d} 起",
+    "stats.empty": "MyMule 运行数分钟后将自动生成统计图表。",
+    "tab.settings": "设置",
+    "set.library": "影视媒体库",
+    "set.libhint": "从“影视”标签下载的电影和剧集在完成后可自动重命名并移动到指定目录。",
+    "set.organize": "自动整理电影与剧集",
+    "set.liboff": "已关闭：下载完成后保留在下载目录及原文件名。",
+    "set.moviesdir": "电影目录", "set.seriesdir": "剧集目录",
+    "set.dirhint": "MyMule 所在主机上的目录路径（不存在会自动创建）。留空则仅在下载目录内重命名。",
+    "media.saveas": "完成后将保存为 {path}",
+    "media.renameas": "完成后将重命名为 {path}（位于下载目录）",
+    "media.noorganize": "将保留原文件名：如需自动重命名请在“设置”中开启“自动整理电影与剧集”。",
+    "set.movietmpl": "电影命名模板", "set.seriestmpl": "剧集命名模板",
+    "set.example": "示例：", "set.custom": "自定义…",
+    "set.tags": "可用标签：", "set.tagshint": "“/”表示创建子目录；{season:2} 表示补零两位（如 01）。",
+    "set.titlelang": "文件名中的标题语言", "set.titlelocal": "使用本地语言", "set.titleorig": "使用原名",
+    "set.share": "共享电影和剧集目录（含子目录）",
+    "cat.title": "下载分类",
+    "cat.hint": "为非影视类下载（音乐、电子书、软件等）设置分类目录；下载完成后将自动移入对应目录。",
+    "cat.add": "添加分类", "cat.name": "分类名称", "cat.dir": "目标目录，如 /data/music",
+    "cat.share": "共享", "cat.remove": "删除", "cat.pick": "分类",
+    "cat.none": "无分类", "cat.btn": "分类",
+    "cat.hintbtn": "文件完成后的移动目标目录，点击可切换。",
+    "upd.chip": "新版本 MyMule {v} 可用",
+    "upd.hint": "发现新版本（当前 {cur}），点击查看更新内容。",
+    "upd.install": "更新到 {v}",
+    "upd.confirm": "确认安装此更新？MyMule 将保存进度并重启。",
+    "upd.step.downloading": "正在下载 MyMule {v}…",
+    "upd.step.installing": "正在安装 MyMule {v}…",
+    "upd.step.restarting": "正在重启 MyMule…",
+    "upd.step.failed": "更新失败：{error}",
+    "set.save": "保存", "set.saved": "已保存。",
+    "adv.title": "高级设置（mymule.conf）",
+    "adv.hint": "包含 mymule.conf 中的全部配置（端口、目录、限速等），保存后需重启 MyMule 生效。",
+    "adv.show": "展开高级设置", "adv.hide": "收起高级设置",
+    "adv.saved": "已写入 mymule.conf，请重启 MyMule 使更改生效。",
+    "adv.nochange": "未做任何修改。",
+    "adv.locked": "请在 mymule.conf 文件中直接修改此项（涉及访问安全）。",
+    "adv.env": "当前由环境变量 {v} 指定，配置文件中的值暂不生效。",
+    "adv.default": "默认：{v}", "adv.file": "配置文件：{f}",
+    "adv.g.net": "网络设置", "adv.g.dirs": "目录与共享", "adv.g.speed": "速率与通道",
+    "adv.g.other": "其他", "adv.g.access": "访问控制（仅限在 mymule.conf 修改）",
+    "adv.g.notify": "通知与媒体服务器",
+    "adv.secretset": "已设置（已隐藏），输入新值可替换。",
+    "adv.secretnone": "未设置",
+    "key.notify_urls": "通知推送地址",
+    "key.schedule_from": "定时限速：开始时间（HH:MM）", "key.schedule_to": "定时限速：结束时间（HH:MM）",
+    "key.schedule_upload_limit": "定时上传限速（KB/s）", "key.schedule_download_limit": "定时下载限速（KB/s）", "key.notify_on": "通知事件",
+    "key.media_server": "媒体服务器", "key.media_server_url": "媒体服务器地址", "key.media_server_token": "媒体服务器 API 密钥或令牌",
+    "ms.none": "无",
+    "notify.test": "发送测试", "notify.testing": "正在发送测试…",
+    "notify.failed": "发送失败（请查看 MyMule 日志）",
+    "notify.result": "通知：{n} · 媒体服务器：{m}。（测试使用启动时的配置。）",
+    "adv.router": "路由器端口映射", "adv.router.off": "未开启自动端口映射（upnp = false），请手动转发端口。",
+    "adv.router.open": "已通过 {m} 映射端口：{p}。", "adv.router.fail": "自动映射失败：{e}。如需 HighID 请手动转发端口。",
+    "adv.router.trying": "正在尝试 UPnP / NAT-PMP…",
+    "router.ok": "路由 · {m}", "router.bad": "路由：需手动映射", "router.trying": "路由检测中…",
+    "key.port": "TCP 端口", "key.kad": "Kad 网络", "key.kad_port": "Kad UDP 端口", "key.kad_nodes_url": "Kad nodes.dat 地址",
+    "key.upnp": "自动映射路由器端口（UPnP / NAT-PMP）", "key.ip_filter_url": "IP 过滤列表地址",
+    "key.server": "指定服务器（ip:port，留空自动）", "key.nick": "昵称", "key.temp_dir": "临时下载目录",
+    "key.download_dir": "完成文件目录", "key.max_conns": "最大连接数",
+    "key.obfuscation": "协议混淆", "key.sharing": "启用文件共享", "key.share_downloads": "共享下载完成目录",
+    "key.shared_dirs": "额外共享目录（分号 ; 分隔）", "key.upload_slots": "上传通道数",
+    "key.upload_limit": "上传限速（KB/s，0 = 不限）", "key.download_limit": "下载限速（KB/s，0 = 不限）",
+    "key.api_listen": "API 与 Web 监听地址", "key.api_key": "API 密钥", "key.api_hosts": "允许的额外主机名",
+    "key.network_hosts": "允许的网络共享主机", "key.web_ui": "启用 Web 界面",
+    "key.folder_roots": "允许的下载根目录",
+    "key.tmdb_api_key": "TMDB API 密钥", "key.arr_support": "Radarr/Sonarr 兼容支持", "key.search_languages": "额外搜索语言",
+    "key.arr_share_days": "Radarr/Sonarr 任务完成后共享天数",
+    "obf.true": "对方支持时启用", "obf.required": "强制启用（来源更少）", "obf.false": "禁用",
+    "add.placeholder": "粘贴 ed2k:// 或 http(s):// 直链地址（支持多条）",
+    "add.badlink": "请输入有效的 ed2k:// 或 http(s):// 下载链接",
+    "add.submit": "添加下载",
+    "add.done": "已添加 {n} 个任务",
+    "proto.http": "HTTP", "proto.ed2k": "eD2K",
+    "dl.clear": "清理已完成",
+    "dl.summary": "共 {n} 个任务 · {active} 个进行中",
+    "dl.empty": "暂无下载任务。可搜索资源，或粘贴 ed2k:// 与 http(s):// 直链开始下载。",
+    "dl.pause": "暂停", "dl.resume": "继续", "dl.retry": "重试", "dl.cancel": "取消", "dl.remove": "移除",
+    "dl.rate": "评分", "dl.rated": "★ {r}：{l}",
+    "rate.title": "为此文件评分", "rate.label": "评分等级", "rate.comment": "评价内容（可选）",
+    "rate.hint": "您的评分和评价将发布到 Kad 网络，帮助其他用户辨别优质资源与假文件。",
+    "rate.5": "极佳", "rate.4": "良好", "rate.3": "一般", "rate.2": "较差", "rate.1": "假文件或损坏",
+    "rate.save": "提交评分", "rate.cancel": "取消", "rate.remove": "删除我的评分",
+    "rate.saved": "评分已保存并发布至 Kad。", "rate.savedlater": "评分已保存，待 Kad 连接后自动发布。",
+    "add.file": "合集文件…", "add.filehint": "导入 eMule 合集（.emulecollection）或包含 ed2k 链接的文本文件",
+    "add.collection": "合集“{c}”",
+    "prio.normal": "优先级：普通", "prio.high": "优先级：高", "prio.low": "优先级：低",
+    "prio.hint": "高优先级任务会优先获取下载来源，点击切换。",
+    "dl.preview": "顺序下载", "dl.previewon": "顺序下载：开",
+    "dl.previewhint": "优先下载文件首尾及顺序分块，方便边下边播。",
+    "dl.save": "⬇ 保存到本地", "dl.savehint": "将文件从 MyMule 下载到当前设备。",
+    "dl.watch": "▶ 播放", "dl.watchhint": "在浏览器或 VLC 中播放已下载内容。",
+    "watch.partial": "仅可播放已下载并校验的部分：{a} / {b}。若播放暂停请等待更多分块完成。",
+    "watch.cantplay": "当前浏览器无法直接播放此格式（如部分 AVI/MKV），请复制下方地址用 VLC 打开。",
+    "watch.vlc": "在 VLC（媒体 → 打开网络串流）或其他播放器中打开：",
+    "watch.copy": "复制", "watch.copied": "已复制", "watch.close": "关闭",
+    "state.downloading": "下载中", "state.queued": "排队中", "state.stalled": "等待来源",
+    "state.paused": "已暂停", "state.finished": "已完成", "state.error": "下载失败",
+    "meta.sources": "{n} 个来源", "meta.from": "{n} 个传输中", "meta.queue": "{n} 个排队", "meta.rank": "最高排名 #{n}",
+    "meta.eta": "剩余 {t}", "meta.http": "HTTP/HTTPS 直链",
+    "confirm.cancel": "确定取消此下载任务？未完成的临时数据将被删除。",
+    "confirm.remove": "从列表移除此已完成任务？磁盘上的文件会保留。",
+    "confirm.no": "保留",
+    "search.placeholder": "搜索 eD2K / Kad 文件关键词…",
+    "search.type": "类型", "search.min": "最小 MB", "search.max": "最大 MB", "search.ext": "扩展名",
+    "search.submit": "搜索",
+    "search.running": "正在全网搜索服务器… 大约需要 10 秒。",
+    "search.none": "未找到匹配结果，请尝试更换关键词或减少筛选条件。",
+    "type.any": "全部", "type.video": "视频", "type.audio": "音频", "type.doc": "文档",
+    "type.program": "程序", "type.archive": "压缩包", "type.cdimage": "光盘镜像", "type.image": "图片",
+    "results.summary": "共 {n} 条结果",
+    "results.filter": "筛选结果",
+    "results.get": "下载选中项",
+    "results.getn": "下载选中项（{n}）",
+    "results.have": "已在下载中",
+    "results.download": "下载",
+    "col.name": "文件名", "col.size": "大小", "col.sources": "来源",
+    "share.files": "共享文件", "share.upload": "上传速度", "share.slots": "上传通道",
+    "share.uploading": "正在上传",
+    "share.partial": "{n} 个未完成", "share.hashing": "正在校验 {f}（{p}%）", "share.tohash": "{n} 个待校验",
+    "share.total": "本次运行已上传 {s}", "share.limit": "限速 {s}/s", "share.nolimit": "不限速",
+    "share.alltime": "累计传输", "share.since": "↓ 已下载 {d} · 始于 {t}",
+    "share.queue": "{n} 人排队等待", "share.none": "当前没有其他用户正在从你这里下载。",
+    "share.off": "文件共享已关闭（mymule.conf 中 sharing = false）。",
+    "share.list": "我的共享文件（{n}）", "share.filter": "按名称或目录筛选",
+    "share.byname": "按名称", "share.byuploaded": "按上传量", "share.bysize": "按大小", "share.bypartial": "未完成优先",
+    "share.complete": "完整", "share.partialparts": "下载中 · 已共享 {h}/{p} 块",
+    "share.downloading": "下载中", "share.sent": "↑ 本次运行已上传 {s}",
+    "share.copylink": "复制链接", "share.copied": "已复制",
+    "share.more": "当前显示 {a}/{b} 条，请使用筛选查找其余文件。", "share.nomatch": "没有匹配的共享文件。",
+    "share.empty": "暂无共享文件：已完成的下载和 shared_dirs 中的目录会自动共享。",
+    "server.none": "未连接", "server.high": "HighID", "server.low": "LowID",
+    "kad.connecting": "Kad：连接中", "kad.open": "Kad", "kad.contacts": "个节点",
+    "kad.fwhint": "处于防火墙后：其他用户无法直连，请在路由器转发 TCP 与 Kad UDP 端口。",
+    "kad.buddy": "防火墙后，正通过 Kad 协助节点（Buddy）中继。",
+    "kad.callback": "TCP 受限，正通过 UDP 回调连接。",
+    "kad.openhint": "网络通畅，其他用户可直接连接。",
+    "kad.udphint": "其他 Kad 节点无法访问你的 Kad 端口，请在路由器转发 UDP 端口。",
+    "kad.error": "Kad：未运行",
+    "server.lowhint": "LowID：其他用户无法主动连接你，请在路由器转发端口。",
+    "err.network": "无法连接到 MyMule，请确认服务是否正在运行。",
+    "lang.switch": "切换为简体中文",
+    "disk.low": "磁盘空间不足：已暂停下载（剩余 {s}）",
+    "disk.lowhint": "临时下载目录所在磁盘剩余空间不足 512 MB，清理出 1 GB 以上空间后将自动恢复。",
+    "bk.title": "备份与恢复",
+    "bk.hint": "将设置、网络身份、积分、统计、心愿单、评分、媒体库和服务器打包为一个加密备份文件（不含未完成下载）。",
+    "bk.pw": "备份加密密码",
+    "bk.pwhint": "至少 8 位字符。密码不会保存在任何地方，忘记密码将无法恢复该备份。",
+    "bk.make": "下载备份文件",
+    "bk.restore": "恢复备份",
+    "bk.file": "选择备份文件",
+    "bk.rpw": "备份密码",
+    "bk.restorehint": "恢复后 MyMule 将自动重启。Web 访问配置、API 密钥和允许目录保持不变；如需完整迁移到新设备请使用命令行 mymule restore。",
+    "bk.restorebtn": "开始恢复",
+    "bk.short": "密码长度至少需要 8 位字符。",
+    "bk.made": "备份已下载。请妥善保管密码，遗失后无法恢复。",
+    "bk.need": "请选择备份文件并输入密码。",
+    "bk.confirm": "确认从此备份恢复？MyMule 将重启并用备份内容替换当前数据。",
+    "bk.done": "恢复完成（{n} 个文件，{s} 项配置），MyMule 正在重启…",
+  },
   en: {
     "login.label": "API key",
     "login.hint": "It is the api_key line in mymule.conf, next to the program.",
@@ -180,7 +446,12 @@ const STRINGS = {
     "key.tmdb_api_key": "TMDB key", "key.arr_support": "Radarr/Sonarr support", "key.search_languages": "Extra search languages",
     "key.arr_share_days": "Days Radarr/Sonarr downloads stay shared",
     "obf.true": "When the other side supports it", "obf.required": "Always (fewer sources)", "obf.false": "Never",
-    "add.placeholder": "Paste ed2k:// links here",
+    "add.placeholder": "Paste ed2k:// or http(s):// links here",
+    "add.badlink": "Enter a valid ed2k:// or http(s):// download link",
+    "proto.http": "HTTP", "proto.ed2k": "eD2K",
+    "dl.retry": "Retry",
+    "state.error": "failed",
+    "meta.http": "HTTP/HTTPS direct",
     "add.submit": "Add",
     "add.done": "Added: {n}",
     "dl.clear": "Clear finished",
@@ -444,7 +715,12 @@ const STRINGS = {
     "key.tmdb_api_key": "Clave de TMDB", "key.arr_support": "Soporte de Radarr/Sonarr", "key.search_languages": "Idiomas de búsqueda extra",
     "key.arr_share_days": "Días que se comparten las descargas de Radarr/Sonarr",
     "obf.true": "Cuando el otro lado la admite", "obf.required": "Siempre (menos fuentes)", "obf.false": "Nunca",
-    "add.placeholder": "Pega aquí enlaces ed2k://",
+    "add.placeholder": "Pega aquí enlaces ed2k:// o http(s)://",
+    "add.badlink": "Introduce un enlace ed2k:// o http(s):// válido",
+    "proto.http": "HTTP", "proto.ed2k": "eD2K",
+    "dl.retry": "Reintentar",
+    "state.error": "error",
+    "meta.http": "Descarga directa HTTP/HTTPS",
     "add.submit": "Añadir",
     "add.done": "Añadidos: {n}",
     "dl.clear": "Limpiar terminadas",
@@ -540,13 +816,14 @@ const STRINGS = {
 function savedLang() {
   try { return localStorage.getItem("mymule.lang"); } catch { return null; }
 }
-const LANG = [savedLang(), ...(navigator.languages || []), navigator.language, "en"]
-  .filter(Boolean).map(l => l.slice(0, 2).toLowerCase()).find(l => STRINGS[l]);
-document.documentElement.lang = LANG;
-// Titles of movies and series are asked for in the browser's language,
-// even when the interface itself isn't translated to it.
-// The full tag (es-ES, es-MX...) gives each country's titles.
-const MEDIA_LANG = ((navigator.languages || [navigator.language || "en"])[0] || "en").slice(0, 10);
+const LANG_ORDER = ["zh", "en", "es"];
+const LANG_LABELS = { zh: "中文", en: "EN", es: "ES" };
+const _saved = savedLang();
+const LANG = (_saved && STRINGS[_saved]) ? _saved : "zh";
+document.documentElement.lang = LANG === "zh" ? "zh-CN" : LANG;
+// Titles of movies and series follow Chinese when Chinese UI is active,
+// or the browser's language otherwise.
+const MEDIA_LANG = LANG === "zh" ? "zh-CN" : ((navigator.languages || [navigator.language || "en"])[0] || "en").slice(0, 10);
 
 function t(key, vars) {
   let s = STRINGS[LANG][key] ?? STRINGS.en[key] ?? key;
@@ -562,11 +839,11 @@ function translatePage() {
 // The EN/ES buttons (header and login): they show the other language and
 // switch to it, remembered in this browser.
 document.querySelectorAll(".lang-toggle").forEach(b => {
-  const other = Object.keys(STRINGS).find(l => l !== LANG) || "en";
-  b.textContent = other.toUpperCase();
-  b.title = STRINGS[other]["lang.switch"] || "";
+  const next = LANG_ORDER[(LANG_ORDER.indexOf(LANG) + 1) % LANG_ORDER.length];
+  b.textContent = LANG_LABELS[next] || next.toUpperCase();
+  b.title = STRINGS[next]["lang.switch"] || "";
   b.addEventListener("click", () => {
-    try { localStorage.setItem("mymule.lang", other); } catch {}
+    try { localStorage.setItem("mymule.lang", next); } catch {}
     location.reload();
   });
 });
@@ -898,7 +1175,7 @@ function renderDownloads() {
   const cats = categories.map(c => c.name).join("\n");
   const nodes = dls.map(d => {
     const mine = myRatings[d.hash.toUpperCase()];
-    const shape = JSON.stringify([d.name, d.state, d.priority, d.preview, d.category, d.media, mine && mine.rating, cats, canWatch(d)]);
+    const shape = JSON.stringify([d.name, d.state, d.protocol, d.error, d.priority, d.preview, d.category, d.media, mine && mine.rating, cats, canWatch(d)]);
     let row = dlRows.get(d.hash);
     if (!row || row.shape !== shape) {
       row = { node: downloadRow(d), shape, numbers: "" };
@@ -923,16 +1200,25 @@ const dlRows = new Map();
 
 // downloadMeta is the numbers under a download's bar.
 function downloadMeta(d) {
-  const pct = Math.floor(d.progress * 1000) / 10;
-  const meta = [el("span", { text: size(d.done) + " / " + size(d.size) + " (" + pct + "%)" })];
+  const isHTTP = d.protocol === "http";
+  const pct = d.size > 0 ? (Math.floor(d.progress * 1000) / 10) : 0;
+  const sizeText = d.size > 0
+    ? (size(d.done) + " / " + size(d.size) + " (" + pct + "%)")
+    : size(d.done);
+  const meta = [el("span", { text: sizeText })];
   if (d.state !== "finished") {
-    if (d.speed > 0) meta.push(el("span", { text: "↓ " + speed(d.speed) }));
+    if (d.speed > 0) meta.push(el("span", { class: "dl-speed", text: "↓ " + speed(d.speed) }));
     if (d.eta > 0) meta.push(el("span", { text: t("meta.eta", { t: duration(d.eta) }) }));
-    let src = t("meta.sources", { n: d.sources });
-    if (d.downloading_from) src += " · " + t("meta.from", { n: d.downloading_from });
-    if (d.queued_at) src += " · " + t("meta.queue", { n: d.queued_at });
-    if (d.best_queue_rank) src += " · " + t("meta.rank", { n: d.best_queue_rank });
-    meta.push(el("span", { text: src }));
+    if (isHTTP) {
+      meta.push(el("span", { text: t("meta.http") }));
+      if (d.error) meta.push(el("span", { class: "dl-err", text: d.error }));
+    } else {
+      let src = t("meta.sources", { n: d.sources });
+      if (d.downloading_from) src += " · " + t("meta.from", { n: d.downloading_from });
+      if (d.queued_at) src += " · " + t("meta.queue", { n: d.queued_at });
+      if (d.best_queue_rank) src += " · " + t("meta.rank", { n: d.best_queue_rank });
+      meta.push(el("span", { text: src }));
+    }
   }
   return meta;
 }
@@ -973,16 +1259,19 @@ function watch(d) {
 }
 
 function downloadRow(d) {
+  const isHTTP = d.protocol === "http";
   const actions = [];
   if (canWatch(d)) actions.push(el("button", { class: "icon", text: t("dl.watch"), title: t("dl.watchhint"), onclick: () => watch(d) }));
   if (d.state !== "finished") {
     // The list is drawn again every few seconds: buttons, not menus.
-    const next = { normal: "high", high: "low", low: "normal" }[d.priority || "normal"];
-    actions.push(el("button", { class: "icon" + (d.priority && d.priority !== "normal" ? " on" : ""),
-      text: t("prio." + (d.priority || "normal")), title: t("prio.hint"),
-      onclick: () => setDownload(d, "priority", { priority: next }) }));
-    actions.push(el("button", { class: "icon" + (d.preview ? " on" : ""), text: t(d.preview ? "dl.previewon" : "dl.preview"),
-      title: t("dl.previewhint"), onclick: () => setDownload(d, "preview", { preview: !d.preview }) }));
+    if (!isHTTP) {
+      const next = { normal: "high", high: "low", low: "normal" }[d.priority || "normal"];
+      actions.push(el("button", { class: "icon" + (d.priority && d.priority !== "normal" ? " on" : ""),
+        text: t("prio." + (d.priority || "normal")), title: t("prio.hint"),
+        onclick: () => setDownload(d, "priority", { priority: next }) }));
+      actions.push(el("button", { class: "icon" + (d.preview ? " on" : ""), text: t(d.preview ? "dl.previewon" : "dl.preview"),
+        title: t("dl.previewhint"), onclick: () => setDownload(d, "preview", { preview: !d.preview }) }));
+    }
     if (!d.media && (categories.length || d.category)) {
       const names = ["", ...categories.map(c => c.name)];
       const next = names[(names.indexOf(d.category || "") + 1) % names.length];
@@ -990,7 +1279,8 @@ function downloadRow(d) {
         title: t("cat.hintbtn"), onclick: () => setDownload(d, "category", { category: next }) }));
     }
   }
-  if (d.state === "paused") actions.push(el("button", { class: "icon", text: t("dl.resume"), onclick: () => act("POST", d, "resume") }));
+  if (d.state === "error") actions.push(el("button", { class: "icon on", text: t("dl.retry"), onclick: () => act("POST", d, "resume") }));
+  else if (d.state === "paused") actions.push(el("button", { class: "icon", text: t("dl.resume"), onclick: () => act("POST", d, "resume") }));
   else if (d.state !== "finished") actions.push(el("button", { class: "icon", text: t("dl.pause"), onclick: () => act("POST", d, "pause") }));
   const finished = d.state === "finished";
   if (finished && d.stream) {
@@ -998,7 +1288,7 @@ function downloadRow(d) {
     actions.push(el("button", { class: "icon", text: t("dl.save"), title: t("dl.savehint"),
       onclick: () => { location.href = d.stream + "&download=1"; } }));
   }
-  if (finished) {
+  if (finished && !isHTTP) {
     const mine = myRatings[d.hash.toUpperCase()];
     actions.push(el("button", { class: "icon" + (mine ? " on" : ""),
       text: mine ? t("dl.rated", { r: mine.rating, l: t("rate." + mine.rating) }) : t("dl.rate"),
@@ -1009,12 +1299,14 @@ function downloadRow(d) {
     onclick: () => confirmAction(finished ? t("confirm.remove") : t("confirm.cancel"), d.name,
       finished ? t("dl.remove") : t("dl.cancel"), () => act("DELETE", d)),
   }));
-  return el("div", { class: "card dl " + d.state },
+  return el("div", { class: "card dl " + d.state + (isHTTP ? " proto-http" : " proto-ed2k") },
     el("div", { class: "dl-head" },
-      el("span", { class: "dl-name", text: d.name, title: d.name }),
+      el("span", { class: "dl-title-wrap" },
+        el("span", { class: "proto-tag " + (isHTTP ? "http" : "ed2k"), text: t(isHTTP ? "proto.http" : "proto.ed2k") }),
+        el("span", { class: "dl-name", text: d.name, title: d.name })),
       el("span", { class: "badge " + d.state, text: t("state." + d.state) }),
       el("span", { class: "dl-actions" }, actions)),
-    el("div", { class: "bar" }, el("span", { style: { width: Math.min(100, d.progress * 100) + "%" } })),
+    el("div", { class: "bar" }, el("span", { style: { width: Math.min(100, (d.progress || 0) * 100) + "%" } })),
     el("div", { class: "dl-meta" }, downloadMeta(d)));
 }
 
@@ -1105,9 +1397,12 @@ $("#add-file").addEventListener("change", async e => {
 
 $("#add-form").addEventListener("submit", async e => {
   e.preventDefault();
-  const links = $("#add-links").value.match(/ed2k:\/\/\|file\|[^\s]+?\|\//gi) || [];
+  const raw = $("#add-links").value;
+  const ed2kLinks = raw.match(/ed2k:\/\/\|file\|[^\s]+?\|\//gi) || [];
+  const httpLinks = raw.match(/https?:\/\/[^\s"'<>]+/gi) || [];
+  const links = [...ed2kLinks, ...httpLinks];
   const msg = $("#add-msg");
-  if (!links.length) { showMsg(msg, "ed2k://|file|...|/", "bad"); return; }
+  if (!links.length) { showMsg(msg, t("add.badlink"), "bad"); return; }
   try {
     const r = await api("POST", "/api/v1/downloads", { links, category: $("#add-cat").value });
     showMsg(msg, t("add.done", { n: r.added.length }) + (r.errors ? " · " + r.errors.join("; ") : ""), r.errors ? "bad" : "ok");

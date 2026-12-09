@@ -39,6 +39,17 @@ type Playback struct {
 // Playback returns download h to watch.
 func (m *Manager) Playback(h ed2k.Hash) (Playback, error) {
 	m.mu.Lock()
+	if hd := m.httpFiles[h]; hd != nil {
+		p := Playback{Name: hd.name, Size: max(0, hd.size)}
+		if hd.finished {
+			p.Path = hd.path
+		}
+		m.mu.Unlock()
+		if p.Path == "" {
+			return Playback{}, ErrNotPlayable
+		}
+		return p, nil
+	}
 	f := m.files[h]
 	var p Playback
 	if f != nil {

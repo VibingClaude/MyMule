@@ -159,6 +159,18 @@ func (s *Server) add(w http.ResponseWriter, r *http.Request) {
 	}
 	resp := AddResponse{Added: []string{}}
 	for _, l := range req.Links {
+		if download.IsHTTPURL(l) {
+			_, name, err := s.m.AddHTTP(l)
+			if err != nil {
+				if name == "" {
+					name = l
+				}
+				resp.Errors = append(resp.Errors, name+": "+err.Error())
+				continue
+			}
+			resp.Added = append(resp.Added, name)
+			continue
+		}
 		link, err := ed2k.ParseLink(l)
 		if err == nil {
 			err = s.m.AddLink(link, req.Sources...)

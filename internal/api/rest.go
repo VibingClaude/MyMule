@@ -190,6 +190,8 @@ type RDownload struct {
 	Stream      string  `json:"stream,omitempty"`   // address to watch it (see docs/API.md)
 	Category    string  `json:"category,omitempty"` // the category it goes to
 	Media       bool    `json:"media,omitempty"`    // a movie or episode (goes to the library)
+	Protocol    string  `json:"protocol,omitempty"` // ed2k or http
+	Error       string  `json:"error,omitempty"`    // last error for http downloads
 }
 
 // priorityNames are the API's names of download priorities.
@@ -234,10 +236,18 @@ type RStatus struct {
 
 // ToRDownload converts a manager status to the REST format.
 func ToRDownload(f download.FileStatus) RDownload {
+	proto := f.Protocol
+	if proto == "" {
+		proto = "ed2k"
+	}
+	linkStr := f.URL
+	if linkStr == "" {
+		linkStr = ed2k.Link{Name: f.Name, Size: f.Size, Hash: f.Hash}.String()
+	}
 	d := RDownload{
 		Hash: f.Hash.String(), Name: f.Name, Size: f.Size, Done: f.Done, Speed: f.Speed, ETA: -1,
 		Sources: f.Sources, Downloading: f.Downloading, Queued: f.Queued, BestRank: f.BestRank,
-		Path: f.Path, Link: ed2k.Link{Name: f.Name, Size: f.Size, Hash: f.Hash}.String(),
+		Path: f.Path, Link: linkStr, Protocol: proto, Error: f.Error,
 		Priority: priorityNames[f.Priority], Preview: f.Preview, Playable: f.Playable,
 	}
 	if f.Size > 0 {
@@ -246,11 +256,13 @@ func ToRDownload(f download.FileStatus) RDownload {
 	switch {
 	case f.Finished:
 		d.State, d.Progress, d.ETA = "finished", 1, 0
+	case f.Error != "" && f.Paused:
+		d.State = "error"
 	case f.Paused:
 		d.State = "paused"
 	case f.Downloading > 0 || f.Speed > 0:
 		d.State = "downloading"
-		if f.Speed > 512 {
+		if f.Size > f.Done && f.Speed > 512 {
 			d.ETA = int64(float64(f.Size-f.Done) / f.Speed)
 		}
 	case f.Queued > 0:
@@ -364,6 +376,22 @@ func (r *REST) addDownloads(w http.ResponseWriter, req *http.Request) {
 	}
 	resp := AddResponse{Added: []string{}}
 	for _, l := range ar.Links {
+		l = strings.TrimSpace(l)
+		if download.IsHTTPURL(l) {
+			h, name, err := r.m.AddHTTP(l)
+			if err == nil && cat != "" {
+				err = r.setItemCategory(h, cat)
+			}
+			if err != nil {
+				if name == "" {
+					name = l
+				}
+				resp.Errors = append(resp.Errors, name+": "+err.Error())
+				continue
+			}
+			resp.Added = append(resp.Added, name)
+			continue
+		}
 		link, err := ed2k.ParseLink(l)
 		if err == nil {
 			err = r.m.AddLink(link, ar.Sources...)

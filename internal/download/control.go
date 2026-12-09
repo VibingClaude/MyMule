@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"net"
 	"net/netip"
+	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -115,6 +116,14 @@ func (m *Manager) Find(query string) (ed2k.Hash, error) {
 			matches = append(matches, h)
 		}
 	}
+	for h, hd := range m.httpFiles {
+		if strings.HasPrefix(strings.ToLower(h.String()), q) {
+			return h, nil
+		}
+		if strings.Contains(strings.ToLower(hd.name), q) {
+			matches = append(matches, h)
+		}
+	}
 	switch len(matches) {
 	case 0:
 		return ed2k.Hash{}, fmt.Errorf("%w %q", ErrNotFound, query)
@@ -129,6 +138,23 @@ func (m *Manager) Find(query string) (ed2k.Hash, error) {
 func (m *Manager) SetPaused(h ed2k.Hash, paused bool) (string, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if hd := m.httpFiles[h]; hd != nil {
+		if hd.finished {
+			return hd.name, ErrFinishedYet
+		}
+		hd.paused = paused
+		if paused {
+			if hd.cancel != nil {
+				hd.cancel()
+			}
+			_ = hd.saveMeta()
+		} else {
+			hd.errMsg = ""
+			_ = hd.saveMeta()
+			m.startHTTPLocked(hd)
+		}
+		return hd.name, nil
+	}
 	f := m.files[h]
 	if f == nil {
 		return "", ErrNotFound
@@ -160,6 +186,18 @@ func (m *Manager) SetPriority(h ed2k.Hash, p int) (string, error) {
 		return "", fmt.Errorf("priority must be %d, %d or %d", Low, Normal, High)
 	}
 	m.mu.Lock()
+	if hd := m.httpFiles[h]; hd != nil {
+		if hd.finished {
+			name := hd.name
+			m.mu.Unlock()
+			return name, ErrFinishedYet
+		}
+		hd.priority = p
+		_ = hd.saveMeta()
+		name := hd.name
+		m.mu.Unlock()
+		return name, nil
+	}
 	f := m.files[h]
 	if f == nil {
 		m.mu.Unlock()
@@ -180,6 +218,11 @@ func (m *Manager) SetPriority(h ed2k.Hash, p int) (string, error) {
 // (or not).
 func (m *Manager) SetPreview(h ed2k.Hash, on bool) (string, error) {
 	m.mu.Lock()
+	if hd := m.httpFiles[h]; hd != nil {
+		name := hd.name
+		m.mu.Unlock()
+		return name, nil
+	}
 	f := m.files[h]
 	m.mu.Unlock()
 	if f == nil {
@@ -205,6 +248,22 @@ func (m *Manager) byPriorityLocked() []*File {
 // only removed from the list (the completed file is kept).
 func (m *Manager) Cancel(h ed2k.Hash) (string, error) {
 	m.mu.Lock()
+	if hd := m.httpFiles[h]; hd != nil {
+		delete(m.httpFiles, h)
+		finished := hd.finished
+		name := hd.name
+		tempPath := hd.tempPath
+		metaPath := hd.metaPath
+		if hd.cancel != nil {
+			hd.cancel()
+		}
+		m.mu.Unlock()
+		if !finished {
+			_ = os.Remove(tempPath)
+			_ = os.Remove(metaPath)
+		}
+		return name, nil
+	}
 	f := m.files[h]
 	if f == nil {
 		m.mu.Unlock()
@@ -227,6 +286,9 @@ func (m *Manager) Cancel(h ed2k.Hash) (string, error) {
 func (m *Manager) Has(h ed2k.Hash) (present, finished bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if hd := m.httpFiles[h]; hd != nil {
+		return true, hd.finished
+	}
 	f := m.files[h]
 	if f == nil {
 		return false, false
@@ -276,6 +338,9 @@ func (m *Manager) SetFinishedPath(h ed2k.Hash, path string) {
 	if f, ok := m.files[h]; ok && f.finished {
 		f.path = path
 	}
+	if hd, ok := m.httpFiles[h]; ok && hd.finished {
+		hd.path = path
+	}
 }
 
 // ClearFinished removes completed downloads from the list.
@@ -286,6 +351,12 @@ func (m *Manager) ClearFinished() int {
 	for h, f := range m.files {
 		if f.finished {
 			delete(m.files, h)
+			n++
+		}
+	}
+	for h, hd := range m.httpFiles {
+		if hd.finished {
+			delete(m.httpFiles, h)
 			n++
 		}
 	}

@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>MyMule</title>
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
@@ -42,24 +42,26 @@
       <span id="chip-disk" class="chip bad" hidden></span>
       <button id="install-update" class="primary small" type="button" hidden></button>
     </div>
-    <button class="ghost small lang-toggle" type="button"></button>
-    <button id="logout" class="ghost small" data-t="logout">Log out</button>
+    <div class="top-actions">
+      <button class="ghost small lang-toggle" type="button"></button>
+      <button id="logout" class="ghost small" data-t="logout">退出</button>
+    </div>
   </header>
 
   <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="downloads" data-t="tab.downloads">Downloads</button>
-    <button role="tab" data-tab="media" data-t="tab.media">Movies &amp; series</button>
-    <button role="tab" data-tab="search" data-t="tab.search">Search</button>
-    <button role="tab" data-tab="sharing" data-t="tab.sharing">Sharing</button>
-    <button role="tab" data-tab="stats" data-t="tab.stats">Statistics</button>
-    <button role="tab" data-tab="settings" data-t="tab.settings">Settings</button>
+    <button role="tab" data-tab="downloads"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg><span data-t="tab.downloads">下载</span></button>
+    <button role="tab" data-tab="media"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg><span data-t="tab.media">影视</span></button>
+    <button role="tab" data-tab="search"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span data-t="tab.search">搜索</span></button>
+    <button role="tab" data-tab="sharing"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m0 0l-4 4m4-4l4 4M4 5h16"/></svg><span data-t="tab.sharing">共享</span></button>
+    <button role="tab" data-tab="stats"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16v-5m5 5V7m5 9v-8"/></svg><span data-t="tab.stats">统计</span></button>
+    <button role="tab" data-tab="settings"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-t="tab.settings">设置</span></button>
   </nav>
   </div>
 
   <main>
     <section id="tab-downloads" class="tab">
       <form id="add-form" class="card row-form">
-        <input id="add-links" type="text" data-tp="add.placeholder" placeholder="Paste ed2k:// links here" autocomplete="off">
+        <input id="add-links" type="text" data-tp="add.placeholder" placeholder="粘贴 ed2k:// 或 http(s):// 直链地址（支持多条）" autocomplete="off">
         <select id="add-cat" class="cat-pick" hidden aria-label="Category"></select>
         <button type="submit" class="primary" data-t="add.submit">Add</button>
         <button type="button" id="add-collection" class="ghost" data-t="add.file">Collection…</button>
